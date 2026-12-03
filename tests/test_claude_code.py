@@ -56,10 +56,10 @@ class TheShippedPluginHoldsTheSameWords(unittest.TestCase):
             shipped = (self.repo / "commands" / f"{name}.md").read_text(encoding="utf-8")
             self.assertEqual(shipped, made[f"commands/{name}.md"], f"{name} in opovi-claude-code is what sync.py writes")
 
-    def test_the_readme_gives_the_install_line_with_both_config_flags(self):
+    def test_the_readme_gives_the_install_line_with_the_token_flag_and_the_address_flag_for_a_self_hosted_install(self):
         readme = (self.repo / "README.md").read_text(encoding="utf-8")
-        self.assertIn("claude plugin install opovi@opovi --config server_url=", readme)
-        self.assertIn("--config token=", readme)
+        self.assertIn("claude plugin install opovi@opovi --config token=", readme)
+        self.assertIn("--config server_url=", readme)
 
     def test_the_readme_gives_the_same_stdin_line_the_refusals_give(self):
         readme = (self.repo / "README.md").read_text(encoding="utf-8")

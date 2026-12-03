@@ -9,6 +9,9 @@ on either side changes this file first.
 - **MCP over streamable HTTP** at `<server>/api/plugins/ai-handoff/mcp`, where `<server>` is the Opovi install's
   address with no trailing slash. `POST` only: the server answers JSON, offers no event stream on `GET` and holds no
   session to end on `DELETE`.
+- **The default address is the hosted install, `https://opovi.app`.** Every plugin starts there, and each keeps the
+  address a setting, so a person who runs their own install points the plugin at it instead. The kit README, section
+  "The server address, per vendor", says how each vendor holds the default.
 - **`Authorization: Bearer <agent token>`** on every call. A person makes one token per agent in Opovi, under
   Settings, You, Agent connection. A token acts for 90 days, and reads and serves only its own person's issues.
 - A plugin keeps the token where its vendor keeps secrets (Claude Code: a `sensitive` user setting). No token is

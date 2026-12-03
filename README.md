@@ -93,9 +93,21 @@ holds the full steps and says which were run and which only read (checked 2026-1
 
 | Vendor | Steps | Checked |
 |---|---|---|
-| Claude Code | The desktop app: the plugin page, the Opovi plugin, its Settings tab. A terminal: `echo '{"token":"<new token>"}' \| claude plugin configure opovi@opovi --values-stdin`. A first install in one line: `claude plugin install opovi@opovi --config server_url=... --config token=...`. Then start Claude Code again. Not `/plugin configure opovi@opovi`: it did not open the settings in the desktop app | The two terminal lines run in `claude` 2.1.332 against a throwaway `CLAUDE_CONFIG_DIR`. The desktop app's page is the lead's report, not run |
+| Claude Code | The desktop app: the plugin page, the Opovi plugin, its Settings tab. A terminal: `echo '{"token":"<new token>"}' \| claude plugin configure opovi@opovi --values-stdin`. A first install in one line: `claude plugin install opovi@opovi --config token=...`, with `--config server_url=...` added for a self-hosted install. Then start Claude Code again. Not `/plugin configure opovi@opovi`: it did not open the settings in the desktop app | The two terminal lines run in `claude` 2.1.332 against a throwaway `CLAUDE_CONFIG_DIR`. The desktop app's page is the lead's report, not run |
 | Codex | `OPOVI_TOKEN` in the environment and `[mcp_servers.opovi]` in `~/.codex/config.toml` | Read from the plugin's README, not run |
 | Antigravity | Customizations, Installed, the plugin's setup dialog. `agy plugin` has no configure command (`agy` 1.5.16 `plugin --help`) | Not run |
+
+### The server address, per vendor
+
+Every plugin defaults to the hosted install, `https://opovi.app`, and keeps the address a setting, so a self-hosted
+install stays one change away. Each vendor's config format holds a default its own way. These are each plugin's own
+files, which `sync.py` does not write, and `tests/test_hosted_default.py` holds them to `https://opovi.app`.
+
+| Vendor | What its format offers | What the plugin holds |
+|---|---|---|
+| Claude Code | `userConfig.<key>.default`: the value used when the person gives none (plugins reference). A `required` option with a default still counts as "not set" at install (`claude` 2.1.332, run) | `server_url` with `"default": "https://opovi.app"` and no `required`. `.mcp.json` reads `${user_config.server_url}`, which `claude mcp get` showed as `https://opovi.app/...` with nothing set (run 2026-12-03) |
+| Codex | A plugin has no settings. The server is a `[mcp_servers.opovi]` table the person copies into `~/.codex/config.toml` | `config.toml.example` gives `url = "https://opovi.app/api/plugins/ai-handoff/mcp"`; the README shows the line to change for a self-hosted install |
+| Antigravity | `variables` entries take `name`, `title`, `description` and `link`, and no default (build-plugins docs). `agy plugin validate --strict` does not check a variable's keys, so it cannot say more | `OPOVI_SERVER_URL` stays a variable the setup dialog asks for, and its description names `https://opovi.app` as the value for the hosted install |
 
 ## Running it
 
