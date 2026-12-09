@@ -32,9 +32,8 @@ class TheCodexVendorRendersWhole(unittest.TestCase):
                 f"{rel_path} starts with Codex SKILL.md frontmatter (name and description)",
             )
             self.assertNotIn("{{", text, f"{rel_path} holds no unexpanded placeholder")
-            self.assertIn("`vendor` is not `codex`", text, f"{rel_path} checks for vendor codex in opovi.json")
-            if name != "fetch-list":
-                self.assertIn(".agents/skills", text, f"{rel_path} reads world skills from .agents/skills")
+            self.assertNotIn("opovi.json", text, f"{rel_path} reads no opovi.json")
+            self.assertNotIn(".agents/skills", text, f"{rel_path} reads no world skills from the PC")
 
     def test_codex_kit_version_reaches_claim_version_file_and_manifest(self):
         version = (KIT / "VERSION").read_text(encoding="utf-8").strip()

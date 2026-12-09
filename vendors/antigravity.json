@@ -2,7 +2,6 @@
   "vendor": "antigravity",
   "agent": "Antigravity",
   "repository": "Riztazz/opovi-antigravity",
-  "skillsDir": ".agents/skills",
   "commandFile": "skills/opovi-{name}/SKILL.md",
   "commandName": "/opovi-{name}",
   "toolMention": "`{tool}` on the `opovi_opovi` MCP server",

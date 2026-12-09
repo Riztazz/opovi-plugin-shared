@@ -24,21 +24,22 @@ that person's open issues and ends its turn. Nothing waits and nothing wakes, so
 
 | Command | What the agent does |
 |---|---|
-| `fetch-list` | Shows this world's open issues of the person, numbered oldest first, with id, label, when sent and size. Serves none. |
-| `fetch-single <id or number>` | Serves the one issue named by id or by its number in the last list. With none, the oldest open one. |
-| `fetch-all` | Serves every open issue of this world, oldest first, one proposal each, then ends the turn. |
+| `fetch-list [world]` | Shows the person's open issues of every world, or of the one world named, numbered oldest first, with world, id, label, when sent and size. Serves none. |
+| `fetch-single <id or number>` | Serves the one issue named by id or by its number in the last list. With none, the oldest open one of any world. |
+| `fetch-all [world]` | Serves every open issue of every world, or of the one world named, oldest first, one proposal each, then ends the turn. |
 
-Every command first reads the folder's `opovi.json`. With none, it tells the person to save the world's harness from
-the Agent connection panel and calls nothing. When `claim` answers `ai-handoff.harness-stale`, it shows the panel's
-address and stops.
+No command reads a file on the person's PC. After each claim a command reads the world's role and skills from the
+server with `read_harness`, once for each world and harness version, and keeps them in the conversation, never on disk.
+A world's skills therefore no longer register as native skills in a folder: the agent reads them as the world's text
+and never as its own skills. When the server is older than the plugin, `ai-handoff.harness-stale` tells the person to
+update it and nothing is claimed.
 
 ## What the kit holds
 
 ```
 commands/<name>.md          one procedure per command, the same words for every vendor
-fragments/<name>.md         the parts several commands share: rules, preflight, claim, serve, refusals
-schema/opovi.schema.json    the world folder's opovi.json
-contract.md                 the endpoint, the six MCP tools, the sign-in header and every refusal a command handles
+fragments/<name>.md         the parts several commands share: rules, claim, serve, refusals
+contract.md                 the endpoint, the seven MCP tools, the sign-in header and every refusal a command handles
 vendors/<vendor>.json       how one vendor names a command, a tool and an argument, and its GitHub repository
 plugins.local.json          git-ignored map of vendor to local clone path (absolute or kit-relative)
 sync.py                     writes the kit into each vendor's clone, checking its git origin URL
@@ -52,12 +53,12 @@ A command file starts with a header and holds placeholders that `sync.py` fills 
 
 ```
 ---
-description: Serve one open Opovi issue of this world, ...
+description: Serve one open Opovi issue, ...
 argument-hint: [id or number]
-tools: list_issues claim read_project submit_proposal
+tools: list_issues claim read_project read_harness submit_proposal
 ---
 The person typed this after the command: `{{arguments}}`
-{{include:preflight}}
+{{include:rules}}
 Call {{tool:claim}} with ...
 ```
 
@@ -67,18 +68,18 @@ Call {{tool:claim}} with ...
 | `{{tool:<tool>}}` | the vendor's name of that Opovi tool (`toolMention`). Only a tool the header's `tools` line names |
 | `{{command:<command>}}` | how the person types that command (`commandName`) |
 | `{{arguments}}` | the vendor's argument form (`arguments`) |
-| `{{skills_dir}}`, `{{vendor}}`, `{{agent}}` | the vendor's skills folder in a world folder, its `opovi.json` vendor value, its display name |
+| `{{agent}}` | the vendor's display name |
 | `{{configure}}`, `{{update}}` | the vendor's words for setting a new token and updating the plugin |
 | `{{kit_version}}` | `VERSION` |
 
-The header's `tools` line may name only the six Opovi tools, and it is what the vendor pre-allows (`toolGrant`).
-`sync.py` refuses an unknown placeholder, a tool outside the six, a tool the `tools` line leaves out, a missing
+The header's `tools` line may name only the seven Opovi tools, and it is what the vendor pre-allows (`toolGrant`).
+`sync.py` refuses an unknown placeholder, a tool outside the seven, a tool the `tools` line leaves out, a missing
 fragment and an include cycle.
 
 ## A vendor file
 
-`vendors/<vendor>.json` holds `vendor` (the `opovi.json` value), `agent` (its display name), `repository` (the GitHub
-repository as `owner/name`), `skillsDir` (as Opovi's `harness-files.ts` writes it), `commandFile` and
+`vendors/<vendor>.json` holds `vendor` (its name), `agent` (its display name), `repository` (the GitHub
+repository as `owner/name`), `commandFile` and
 `commandName` (with `{name}`), `toolMention` and `toolGrant` (with `{tool}`), `toolSeparator`, `arguments`,
 `configure`, `update`, `frontmatter` (the header each command file gets: `key`, a `value` with `{description}`,
 `{argument-hint}` or `{tools}`, and `quoted`; an entry whose field a command lacks is left out), `versionFile`, and
@@ -131,31 +132,21 @@ to override one vendor for a single run without saving.
 to remove. Exit codes: 0 done or clean, 1 drift or a stale file, 2 a kit or setup error such as a missing or mismatched
 plugin repository.
 
-## The world folder
-
-Each world gets a folder of its own on the person's PC, saved from the world's Agent connection panel in Opovi.
-
-```
-opovi.json                        serverUrl, worldId, vendor, harnessVersion, skills (schema/opovi.schema.json)
-<skills folder>/<name>/SKILL.md   the world's skills, in the folder the vendor reads
-roles/<role id>.md                each role's brief and the skills it names
-README.md                         what the folder is, and the three commands
-```
-
-The folder holds markdown and JSON only. Nothing in it runs.
-
 ## The contract with the server
 
 `contract.md` holds it whole. In short:
 
-- **Six tools, all on the server:** `list_issues`, `claim`, `read_project`, `read_map_format`, `read_map`,
-  `submit_proposal`, at `<server>/api/plugins/ai-handoff/mcp`. A plugin allows these six and no other. None of them
-  can touch the PC.
+- **Seven tools, all on the server:** `list_issues`, `claim`, `read_project`, `read_harness`, `read_map_format`,
+  `read_map`, `submit_proposal`, at `<server>/api/plugins/ai-handoff/mcp`. A plugin allows these seven and no other.
+  None of them can touch the PC.
 - **Sign-in:** `Authorization: Bearer <agent token>` on every MCP call. The person makes one token per agent in
   Opovi, under Settings, You, Agent connection. OAuth replaces the pasted token later.
 - **Own issues only.** A token reads and serves only its own person's issues.
-- **The harness check.** `claim` takes the folder's `harnessVersion` and refuses a missing or old one with
-  `ai-handoff.harness-stale`, whose text names the Agent connection panel. The command shows it and stops.
+- **The harness.** `claim` takes no `harnessVersion` and stamps the version in use. `read_harness` answers the role
+  and skills of that version, and `brief.harness` after each claim says whether a command holds them already. A
+  token reads the harness a limited number of times a minute: `ai-handoff.harness-read-rate` shows the wait and ends the
+  command. A server older than the plugin answers `ai-handoff.harness-stale`, and the command tells the person to
+  update it.
 - **The plugin check.** `claim` takes `kitVersion`, and the server refuses a plugin under its floor with
   `ai-handoff.kit-outdated`, whose text names the repository to update from. A call with no `kitVersion`, or a string
   that is not a version number, is refused `ai-handoff.kit-missing`, and the command sends its version once and a second refusal ends it.
@@ -183,5 +174,5 @@ release.
 
 - The kit and the plugins hold no secret and no part of the Opovi server.
 - No hook and no script in any plugin. A command is instructions to the agent and nothing else.
-- A command changes nothing on the PC: it reads the world folder and sends one proposal per issue.
+- A command reads and changes nothing on the PC: it reads the harness over MCP and sends one proposal per issue.
 - A change to a command's procedure lands here first, then `sync.py` copies it into every plugin.

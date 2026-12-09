@@ -13,7 +13,12 @@ sys.path.insert(0, str(KIT))
 import sync  # noqa: E402
 
 # The codes that end a whole command: the plugin sends nothing more after one of these.
-COMMAND_ENDING = ("ai-handoff.harness-stale", "ai-handoff.kit-outdated", "ai-handoff.kit-missing")
+COMMAND_ENDING = (
+    "ai-handoff.harness-stale",
+    "ai-handoff.harness-read-rate",
+    "ai-handoff.kit-outdated",
+    "ai-handoff.kit-missing",
+)
 
 
 class EveryCommandEndingRefusalIsNamed(unittest.TestCase):

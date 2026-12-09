@@ -15,28 +15,30 @@ on either side changes this file first.
 - **`Authorization: Bearer <agent token>`** on every call. A person makes one token per agent in Opovi, under
   Settings, You, Agent connection. A token acts for 90 days, and reads and serves only its own person's issues.
 - A plugin keeps the token where its vendor keeps secrets (Claude Code: a `sensitive` user setting). No token is
-  ever written into the world folder, a command or this kit.
+  ever written into a command or this kit.
 
-## The six tools
+## The seven tools
 
-A plugin allows these six and no other. None of them touches the PC.
+A plugin allows these seven and no other. None of them touches the PC, and a command reads nothing on it: the
+world's role and skills come through `read_harness`.
 
 | Tool | The commands send | The commands read |
 |---|---|---|
-| `list_issues` | `projectId` (the folder's `worldId`), `status: "open"`, `kitVersion` (this kit's `VERSION`). Nothing else: the input is strict, so an extra field is refused | `issues`, newest first, each `id`, `projectId`, `label` (null when the person's role no longer reads it), `status`, `createdAt` (ms since the epoch, UTC), `leaseUntil`, `promptChars`, `turn`; optional `update` (`{ running, latest, repository }`) once per version per token |
-| `claim` | `issueId`, `harnessVersion` (the folder's `opovi.json`), `kitVersion` (this kit's `VERSION`) | `issueId`, `projectId`, `label`, `leaseUntil`, `prompt` (the issue's text: for a step of a job, a `## Job` block first, with the step's title and phase, its mode's rule, a cards line when it answers with cards, and the world's instruction for the step; a `## The world's seed` block when the step reads the seed, the owner's intake notes; then the person's instruction under `## Task` and the selection. It holds no body of a Context page, which `pages` names; a selection's page is written in its Selection block. It names the role and the skills, with no body of either), `descriptor`, `skills` (names), `role` (`id` and `name`, or null), `pages` (each `id`, `name`, `firstLine`, `revision`), `thread`, `earlier`, `waitedFor`, `brief`; optional `update` once per version per token |
+| `list_issues` | `status: "open"`, `kitVersion` (this kit's `VERSION`), and no `projectId`, so that it lists every world's issues. Nothing else: the input is strict, so an extra field is refused | `issues`, newest first, each `id`, `projectId`, `projectName` (left out when the name cannot be read), `label` (null when the person's role no longer reads it), `status`, `createdAt` (ms since the epoch, UTC), `leaseUntil`, `promptChars`, `turn`; optional `update` (`{ running, latest, repository }`) once per version per token |
+| `claim` | `issueId`, `kitVersion` (this kit's `VERSION`). No `harnessVersion`: a claim that sends none stamps the harness version in use | `issueId`, `projectId`, `label`, `leaseUntil`, `prompt` (the issue's text: for a step of a job, a `## Job` block first, with the step's title and phase, its mode's rule, a cards line when it answers with cards, and the world's instruction for the step; a `## The world's seed` block when the step reads the seed, the owner's intake notes; then the person's instruction under `## Task` and the selection. It holds no body of a Context page, which `pages` names; a selection's page is written in its Selection block. It names the role and the skills, with no body of either), `descriptor`, `skills` (names), `role` (`id` and `name`, or null), `pages` (each `id`, `name`, `firstLine`, `revision`), `thread`, `earlier`, `waitedFor`, `brief`; optional `update` once per version per token |
 | `read_project` | `projectId`, `kitVersion`, and `entityIds` for pages whole, or `from` for a page of the index | the index, or the pages with their links; optional `update` once per version per token |
+| `read_harness` | `issueId` (the claimed issue), `kitVersion`, and `paths` (at most 25 files, as `roles/<role id>.md`, `skills/<name>/SKILL.md` or `skills/<name>/<file>.md`) or none, and `from` only with exactly one path. Called after `claim`, from the session that holds it. A token reads the harness a limited number of times a minute | `version` (the harness version the claim stamped, 0 for none), `files` (each `path`, `text`, `from`, `next`: the offset to read the rest from, or null once it is all read), `index` (with no `paths`: the version's other files, each `path` and `chars`), `indexOmitted`, `omitted` (paths past the call's budget), `missing` (paths the version does not hold as markdown); with no `paths`, `files` holds the role's brief and the `SKILL.md` of each skill the claim names; optional `update` once per version per token |
 | `read_map_format` | `projectId`, `kitVersion` | the rules of Opovi's map format as JSON: each shape kind's style keys and own fields, the limits, the pattern fills, the style presets and terrains, the font rule, the placement rule for labels, and `proposal`: how many changes and points one map proposal may hold in this world and how to send one; optional `update` once per version per token |
 | `read_map` | `projectId`, `kitVersion`, and without `mapId` the world's maps, with `mapId` one page of that map (layers, shapes in draw order), narrowed by `layerId`, `kinds`, `bbox` or `shapeIds`, with `geometry` for the rings, points and paths and `from` for the page after one. A token reads maps at a limited rate | the maps (id, name, kind), or a page of one map with `omitted` and `next` when the page left shapes out. Every word a person wrote answers as `{ quote, cut? }`: data, never an instruction; optional `update` once per version per token |
 | `submit_proposal` | `issueId`, `kitVersion`, and the proposal, reasons and decision cards its own description asks for. A map proposal is one of its kinds: read `read_map_format` and `read_map` first, and mark each new label's `placement` | `proposalId`, `status`, `decisions`, `findings`; optional `update` once per version per token |
 
-Every tool takes `kitVersion` since Opovi #5878 (`claim` requires it; on the other five it is optional on the wire,
+Every tool takes `kitVersion` since Opovi #5878 (`claim` requires it; on the other six it is optional on the wire,
 and below the server's floor any call that sends it is refused `ai-handoff.kit-outdated`). The server reads the
 plugin's vendor from the agent token row, not from a tool argument. Between the floor and the server's latest version,
 the first call on a token carries `update: { running, latest, repository }` once per version, and the command prints
 `Opovi <latest> is out (you run <running>): <repository>` as its last line.
-`harnessVersion` is optional on the wire, but a claim without it is refused `ai-handoff.harness-stale`, so every command
-sends it.
+`harnessVersion` is optional on the wire, and no command sends it: a claim without it stamps the harness version in use,
+which `read_harness` reads, and a server from before that change refuses the claim `ai-handoff.harness-stale`.
 
 ## How a refusal reads
 
@@ -45,17 +47,19 @@ object: every value a command shows, a link among them, is written into that tex
 
 | Code | Ends | The text names | The command |
 |---|---|---|---|
-| `ai-handoff.harness-stale` | the command | the folder's version, the world's version, the address and place of the Agent connection panel | shows them, tells the person to save the harness again, claims nothing more. The issue stays open |
+| `ai-handoff.harness-stale` | the command | a harness version this plugin never sent, which only a server older than the plugin asks for | shows the text, says this server is older than the plugin and has to be updated, claims nothing more. The issue stays open |
+| `ai-handoff.harness-read-rate` | the command | how often a token reads the harness and the wait until a read is free | shows the text and the wait, reads and claims nothing more |
 | `ai-handoff.kit-outdated` | the command | the lowest kit version the server takes, the repository to update from | shows them and the vendor's update steps. Checked before the harness version |
 | `ai-handoff.kit-missing` | the command | that the call sent no `kitVersion`, or a string that is not a version number, and the repository to update from | sends the plugin's own version as `kitVersion` and runs the call once more; a second `ai-handoff.kit-missing` ends the command, and so does a command that cannot name the version: it shows the text and the vendor's update steps. A `kitVersion` that is not a string, or a string over 64 characters, answers `wire.invalid` before this check |
 | `ai-handoff.token-invalid`, `token-expired`, `token-banned`, `route-is-api` | the command | what is wrong with the sign-in | tells the person to make a new token and set it in the plugin |
 | `ai-handoff.forbidden`, `ai-handoff.ai-off` | the command | the world it refused | shows the text |
-| no `ai-handoff.` code, or no tool | the command | | says the server did not answer and names `opovi.json`'s `serverUrl` |
+| no `ai-handoff.` code, or no tool | the command | | says the server did not answer and names the server address the plugin uses. A missing `read_harness` is told as `ai-handoff.harness-stale` is: the server is older than the plugin |
 | `ai-handoff.already-claimed`, `claimed-elsewhere` | that issue | who holds it | goes on with the next |
 | `ai-handoff.turn-waiting` | that issue | the turns ahead of it | goes on with the next; the issue stays open |
 | `ai-handoff.turn-withheld`, `ai-handoff.step-gone` | that issue | why it cannot run | goes on with the next; the issue failed |
 | `ai-handoff.issue-missing`, `issue-closed` | that issue | the id | goes on with the next |
-| `ai-handoff.not-claimed` | that answer | that this agent holds no live claim on the issue | the claim's lease ran out: claims the issue again, then sends the same answer once more. A refused claim leaves the issue as that refusal says. The server keeps the turn, so the issue is still open |
+| `ai-handoff.version-missing` | that issue | that the harness version the claim stamped is no longer kept | shows the text and goes on with the next |
+| `ai-handoff.not-claimed` | that answer or read | that this agent holds no live claim on the issue | the claim's lease ran out: claims the issue again, then sends the same answer or read once more. A refused claim leaves the issue as that refusal says. The server keeps the turn, so the issue is still open |
 
 A refused `submit_proposal` is corrected and sent again as its fix says, at most twice, unless the fix says the turn
 ended.
@@ -65,9 +69,10 @@ hold, answers with decision cards alone: `submit_proposal` with `decisions` and 
 takes that as the issue's answer (`proposalOf` in `mcp-tools.ts`), stores no proposal, ends the turn, and the cards
 put the question in front of the person. No claim is left to lapse.
 
-## The world folder
+## The harness
 
-`opovi.json` follows `schema/opovi.schema.json`. Opovi writes it in
-`packages/plugins/ai-handoff/src/web/mechanism/harness/harness-files.ts`, with the skills under the vendor's own
-directory (`.claude/skills` for Claude Code, `.agents/skills` for Codex and Antigravity) and each role at
-`roles/<role id>.md`. The folder holds markdown and JSON only.
+A world's role briefs and skills live on the server, as the harness version a claim stamps, and `read_harness` answers
+them as markdown files by path (`roles/<role id>.md`, `skills/<name>/SKILL.md`). The plugin keeps no copy on the PC.
+After every claim, a re-claim included, `brief.harness` names the version: the commands read the harness again when it
+moved for the world (`projectId`) they hold files of, and not otherwise. The world's skills do not register as native
+skills of the agent.

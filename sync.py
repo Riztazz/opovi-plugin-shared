@@ -25,7 +25,15 @@ GITHUB_HTTPS_RE = re.compile(r"^https?://(?:[^/@]+@)?github\.com/([^/]+/[^/]+?)(
 GITHUB_SSH_RE = re.compile(r"^(?:git@github\.com:|ssh://git@github\.com/)([^/]+/[^/]+?)(?:\.git)?/?$", re.IGNORECASE)
 
 # The only tools a command may name or pre-allow, all on the Opovi server (contract.md).
-OPOVI_TOOLS = ("list_issues", "claim", "read_project", "read_map_format", "read_map", "submit_proposal")
+OPOVI_TOOLS = (
+    "list_issues",
+    "claim",
+    "read_project",
+    "read_harness",
+    "read_map_format",
+    "read_map",
+    "submit_proposal",
+)
 
 PLACEHOLDER = re.compile(r"\{\{([a-z_]+)(?::([a-z0-9_-]+))?\}\}")
 MAX_INCLUDE_DEPTH = 4
@@ -185,7 +193,7 @@ def read_command(path: Path) -> tuple[dict[str, str], str]:
     tools = fields.get("tools", "").split()
     unknown = [tool for tool in tools if tool not in OPOVI_TOOLS]
     if unknown:
-        raise SyncError(f"{path.name} names tools outside the six Opovi tools: {', '.join(unknown)}")
+        raise SyncError(f"{path.name} names tools outside the seven Opovi tools: {', '.join(unknown)}")
     return fields, text[match.end():]
 
 
@@ -210,8 +218,6 @@ def expand(kit: Path, vendor: dict, version: str, body: str, tools: list[str], w
             return vendor["commandName"].format(name=argument)
         simple = {
             "arguments": vendor["arguments"],
-            "skills_dir": vendor["skillsDir"],
-            "vendor": vendor["vendor"],
             "agent": vendor["agent"],
             "kit_version": version,
             "configure": vendor["configure"],

@@ -2,7 +2,6 @@
   "vendor": "codex",
   "agent": "Codex",
   "repository": "Riztazz/opovi-codex",
-  "skillsDir": ".agents/skills",
   "commandFile": "skills/{name}/SKILL.md",
   "commandName": "${name}",
   "toolMention": "`{tool}`",

@@ -2,7 +2,6 @@
   "vendor": "claude-code",
   "agent": "Claude Code",
   "repository": "Riztazz/opovi-claude",
-  "skillsDir": ".claude/skills",
   "commandFile": "commands/{name}.md",
   "commandName": "/opovi:{name}",
   "toolMention": "`mcp__plugin_opovi_opovi__{tool}`",
