@@ -19,7 +19,7 @@ sys.path.insert(0, str(KIT))
 
 import sync  # noqa: E402
 
-FOUR = {"list_issues", "claim", "read_project", "submit_proposal"}
+SIX = {"list_issues", "claim", "read_project", "read_map_format", "read_map", "submit_proposal"}
 
 
 def small_kit(root: Path, command: str, fragment: str = "Fragment text.\n") -> tuple[Path, Path]:
@@ -83,7 +83,7 @@ class TheRealKitRendersWhole(unittest.TestCase):
             line = next(row for row in text.splitlines() if row.startswith("allowed-tools:"))
             granted = line.removeprefix("allowed-tools:").split()
             tools = {grant.removeprefix("mcp__plugin_opovi_opovi__") for grant in granted}
-            self.assertTrue(tools <= FOUR, f"{path} pre-allows only the four Opovi tools, got {granted}")
+            self.assertTrue(tools <= SIX, f"{path} pre-allows only the six Opovi tools, got {granted}")
             self.assertTrue(all(g.startswith("mcp__plugin_opovi_opovi__") for g in granted),
                             f"{path} pre-allows only tools of the plugin's own server, got {granted}")
 
@@ -159,9 +159,13 @@ class TheRenderRefuses(unittest.TestCase):
         message = self.refused(GOOD.replace("{{arguments}}", "{{argumants}}"))
         self.assertIn("argumants", message, "the refusal names the unknown placeholder")
 
-    def test_a_tool_outside_the_four_refuses_the_render(self):
+    def test_a_tool_outside_the_six_refuses_the_render(self):
         message = self.refused(GOOD.replace("tools: claim", "tools: claim run_shell"))
-        self.assertIn("run_shell", message, "a command may name only the four Opovi tools")
+        self.assertIn("run_shell", message, "a command may name only the six Opovi tools")
+
+    def test_the_two_map_reads_are_tools_a_command_may_name(self):
+        for tool in ("read_map_format", "read_map"):
+            self.assertIn(tool, sync.OPOVI_TOOLS, f"{tool} is one of the Opovi tools a command may name")
 
     def test_a_tool_the_tools_line_leaves_out_refuses_the_render(self):
         message = self.refused(GOOD.replace("{{tool:claim}}", "{{tool:submit_proposal}}"))

@@ -21,9 +21,12 @@ was sent with (or null), the `pages` it cites (each with its id, name, first lin
    {{tool:read_project}}, passing the issue's `projectId` and `kitVersion` set to `"{{kit_version}}"`: with `entityIds`
    for pages whole (the cited `pages` first), with no `entityIds` for the index of the world's pages. When `waitedFor`
    is above 0, read again every page you are about to change before you propose.
+   When the issue asks for a map, call {{tool:read_map_format}} first, with the issue's `projectId` and `kitVersion`
+   set to `"{{kit_version}}"`, then {{tool:read_map}} for the map as it stands, and answer with a map proposal. Mark
+   each label's `placement` fixed or chosen: a new label with none is refused.
 6. **The step.** When `brief` names a step whose answer is `cards`, the answer carries at least one decision card.
 7. **An ask you cannot do.** When the issue asks for what you cannot do, such as a choice only the person can make,
-   a fact the world does not hold, or work the four Opovi tools cannot reach, guess nothing and leave no claim to
+   a fact the world does not hold, or work the six Opovi tools cannot reach, guess nothing and leave no claim to
    lapse. Answer with decision cards alone: {{tool:submit_proposal}} with the decision cards and no proposal kind and
    no payload, each card asking the person what the work needs. That answers the issue, ends its turn, and puts the
    question in front of the person.

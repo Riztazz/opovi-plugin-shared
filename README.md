@@ -38,7 +38,7 @@ address and stops.
 commands/<name>.md          one procedure per command, the same words for every vendor
 fragments/<name>.md         the parts several commands share: rules, preflight, claim, serve, refusals
 schema/opovi.schema.json    the world folder's opovi.json
-contract.md                 the endpoint, the four MCP tools, the sign-in header and every refusal a command handles
+contract.md                 the endpoint, the six MCP tools, the sign-in header and every refusal a command handles
 vendors/<vendor>.json       how one vendor names a command, a tool and an argument, and its GitHub repository
 plugins.local.json          git-ignored map of vendor to local clone path (absolute or kit-relative)
 sync.py                     writes the kit into each vendor's clone, checking its git origin URL
@@ -71,8 +71,8 @@ Call {{tool:claim}} with ...
 | `{{configure}}`, `{{update}}` | the vendor's words for setting a new token and updating the plugin |
 | `{{kit_version}}` | `VERSION` |
 
-The header's `tools` line may name only the four Opovi tools, and it is what the vendor pre-allows (`toolGrant`).
-`sync.py` refuses an unknown placeholder, a tool outside the four, a tool the `tools` line leaves out, a missing
+The header's `tools` line may name only the six Opovi tools, and it is what the vendor pre-allows (`toolGrant`).
+`sync.py` refuses an unknown placeholder, a tool outside the six, a tool the `tools` line leaves out, a missing
 fragment and an include cycle.
 
 ## A vendor file
@@ -148,8 +148,9 @@ The folder holds markdown and JSON only. Nothing in it runs.
 
 `contract.md` holds it whole. In short:
 
-- **Four tools, all on the server:** `list_issues`, `claim`, `read_project`, `submit_proposal`, at
-  `<server>/api/plugins/ai-handoff/mcp`. A plugin allows these four and no other. None of them can touch the PC.
+- **Six tools, all on the server:** `list_issues`, `claim`, `read_project`, `read_map_format`, `read_map`,
+  `submit_proposal`, at `<server>/api/plugins/ai-handoff/mcp`. A plugin allows these six and no other. None of them
+  can touch the PC.
 - **Sign-in:** `Authorization: Bearer <agent token>` on every MCP call. The person makes one token per agent in
   Opovi, under Settings, You, Agent connection. OAuth replaces the pasted token later.
 - **Own issues only.** A token reads and serves only its own person's issues.

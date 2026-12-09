@@ -1,6 +1,6 @@
 ---
 description: Serve every open Opovi issue of this world, oldest first, one proposal each
-tools: list_issues claim read_project submit_proposal
+tools: list_issues claim read_project read_map_format read_map submit_proposal
 ---
 # Opovi: serve every open issue
 

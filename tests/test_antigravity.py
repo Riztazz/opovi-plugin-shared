@@ -15,7 +15,7 @@ sys.path.insert(0, str(KIT))
 import sync  # noqa: E402
 
 COMMANDS = ("fetch-all", "fetch-list", "fetch-single")
-FOUR = {"list_issues", "claim", "read_project", "submit_proposal"}
+SIX = {"list_issues", "claim", "read_project", "read_map_format", "read_map", "submit_proposal"}
 
 
 def vendor_and_repo():
@@ -55,13 +55,13 @@ class TheKitRendersSkills(unittest.TestCase):
                 self.assertNotIn(word, text, f"{path} holds no {word}")
             self.assertNotIn("{{", text, f"{path} holds no placeholder the render left")
 
-    def test_each_skill_names_the_server_and_only_the_four_tools(self):
+    def test_each_skill_names_the_server_and_only_the_six_tools(self):
         for path, text in self.made.items():
             if not path.startswith("skills/"):
                 continue
             self.assertIn("`opovi_opovi` MCP server", text, f"{path} says where its tools live")
             named = set(re.findall(r"`([a-z_]+)` on the `opovi_opovi` MCP server", text))
-            self.assertTrue(named and named <= FOUR, f"{path} names only the four Opovi tools, got {named}")
+            self.assertTrue(named and named <= SIX, f"{path} names only the six Opovi tools, got {named}")
 
     def test_the_skills_read_world_skills_from_the_agents_folder(self):
         text = self.made["skills/opovi-fetch-single/SKILL.md"]
@@ -116,9 +116,9 @@ class TheShippedPluginIsSound(unittest.TestCase):
         used = set(re.findall(r"\$\{([A-Z_]+)\}", json.dumps(config)))
         self.assertEqual(used, set(declared), "the config uses exactly the variables it declares")
 
-    def test_only_the_four_tools_are_enabled_and_no_token_is_written_down(self):
+    def test_only_the_six_tools_are_enabled_and_no_token_is_written_down(self):
         server = self.read_json("mcp_config.json")["mcpServers"]["opovi"]
-        self.assertEqual(set(server["enabledTools"]), FOUR)
+        self.assertEqual(set(server["enabledTools"]), SIX)
         for name in ("mcp_config.json", "plugin.json"):
             text = (self.repo / name).read_text(encoding="utf-8")
             self.assertNotRegex(text, r"Bearer (?!\$\{)", f"{name} holds no literal token")
