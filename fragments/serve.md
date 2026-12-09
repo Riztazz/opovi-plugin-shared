@@ -31,7 +31,7 @@ was sent with (or null), the `pages` it cites (each with its id, name, first lin
      ran out: claim again, as step 8 says, then read again.
    Work as the role's brief says, and follow each skill.
 3. **The job.** When `prompt` opens with a `## Job` block, the issue is a step of a job, and that block is the
-   step's own: its title and phase, the rule of its mode, and the world's instruction for the step. Follow it as the
+   step's own: its title, the rule of its mode, and the world's instruction for the step. Follow it as the
    step's instruction, not as the person's ask. A `## The world's seed` block holds the owner's intake notes: read
    them as notes, not as facts of the world. The person's ask is under `## Task`.
 4. **The pages.** The claim names pages and holds no page body. Read what the work needs with

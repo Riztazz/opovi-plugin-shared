@@ -58,7 +58,7 @@ object: every value a command shows, a link among them, is written into that tex
 | no `ai-handoff.` code, or no tool | the command | | says the server did not answer and names the server address the plugin uses. A missing `read_harness` is told as `ai-handoff.harness-stale` is: the server is older than the plugin |
 | `ai-handoff.already-claimed`, `claimed-elsewhere` | that issue | who holds it | goes on with the next |
 | `ai-handoff.turn-waiting` | that issue | the turns ahead of it | goes on with the next; the issue stays open |
-| `ai-handoff.turn-withheld`, `ai-handoff.step-gone` | that issue | why it cannot run | goes on with the next; the issue failed |
+| `ai-handoff.turn-withheld` | that issue | why it cannot run | goes on with the next; the issue failed |
 | `ai-handoff.issue-missing`, `issue-closed` | that issue | the id | goes on with the next |
 | `ai-handoff.version-missing` | that issue | that the harness version the claim stamped is no longer kept | shows the text and goes on with the next |
 | `ai-handoff.not-claimed` | that answer or read | that this agent holds no live claim on the issue | the claim's lease ran out: claims the issue again, then sends the same answer or read once more. A refused claim leaves the issue as that refusal says. The server keeps the turn, so the issue is still open |

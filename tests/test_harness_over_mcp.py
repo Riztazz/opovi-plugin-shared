@@ -184,10 +184,17 @@ class TheFetchCommandsListEveryWorld(unittest.TestCase):
         self.assertEqual(readme.count("no longer register as native skills"), 1, "the README says it once")
         self.assertNotIn("## The world folder", (KIT / "README.md").read_text(encoding="utf-8"), "the world folder section is gone")
 
-    def test_the_version_is_0_6_0_everywhere_it_is_stamped(self):
-        self.assertEqual((KIT / "VERSION").read_text(encoding="utf-8").strip(), "0.6.0")
+    def test_the_version_is_0_6_1_everywhere_it_is_stamped(self):
+        self.assertEqual((KIT / "VERSION").read_text(encoding="utf-8").strip(), "0.6.1")
         for vendor_name in VENDORS:
-            self.assertEqual(rendered(vendor_name)["KIT_VERSION"], "0.6.0\n", f"{vendor_name} is stamped 0.6.0")
+            self.assertEqual(rendered(vendor_name)["KIT_VERSION"], "0.6.1\n", f"{vendor_name} is stamped 0.6.1")
+
+    def test_the_job_block_names_the_steps_title_and_no_phase_and_step_gone_is_no_refusal(self):
+        serve = (KIT / "fragments" / "serve.md").read_text(encoding="utf-8")
+        self.assertNotIn("title and phase", " ".join(serve.split()), "a step has no phase, only a title")
+        for name in ("contract.md", "fragments/refusals.md"):
+            text = (KIT / name).read_text(encoding="utf-8")
+            self.assertNotIn("step-gone", text, f"{name} names no refusal the server no longer answers")
 
     def test_the_contract_lists_eight_tools_and_no_world_folder(self):
         contract = (KIT / "contract.md").read_text(encoding="utf-8")
