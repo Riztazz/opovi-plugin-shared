@@ -19,7 +19,16 @@ sys.path.insert(0, str(KIT))
 
 import sync  # noqa: E402
 
-SEVEN = {"list_issues", "claim", "read_project", "read_harness", "read_map_format", "read_map", "submit_proposal"}
+EIGHT = {
+    "list_issues",
+    "claim",
+    "read_project",
+    "read_harness",
+    "read_map_format",
+    "read_map",
+    "read_pictures",
+    "submit_proposal",
+}
 
 
 def small_kit(root: Path, command: str, fragment: str = "Fragment text.\n") -> tuple[Path, Path]:
@@ -82,7 +91,7 @@ class TheRealKitRendersWhole(unittest.TestCase):
             line = next(row for row in text.splitlines() if row.startswith("allowed-tools:"))
             granted = line.removeprefix("allowed-tools:").split()
             tools = {grant.removeprefix("mcp__plugin_opovi_opovi__") for grant in granted}
-            self.assertTrue(tools <= SEVEN, f"{path} pre-allows only the seven Opovi tools, got {granted}")
+            self.assertTrue(tools <= EIGHT, f"{path} pre-allows only the eight Opovi tools, got {granted}")
             self.assertTrue(all(g.startswith("mcp__plugin_opovi_opovi__") for g in granted),
                             f"{path} pre-allows only tools of the plugin's own server, got {granted}")
 
@@ -158,13 +167,13 @@ class TheRenderRefuses(unittest.TestCase):
         message = self.refused(GOOD.replace("{{arguments}}", "{{argumants}}"))
         self.assertIn("argumants", message, "the refusal names the unknown placeholder")
 
-    def test_sync_refuses_a_command_that_names_a_tool_outside_the_seven(self):
+    def test_sync_refuses_a_command_that_names_a_tool_outside_the_eight(self):
         message = self.refused(GOOD.replace("tools: claim", "tools: claim run_shell"))
-        self.assertIn("run_shell", message, "the refusal names the tool outside the seven")
-        self.assertIn("outside the seven Opovi tools", message, "a command may name only the seven Opovi tools")
+        self.assertIn("run_shell", message, "the refusal names the tool outside the eight")
+        self.assertIn("outside the eight Opovi tools", message, "a command may name only the eight Opovi tools")
 
-    def test_the_two_map_reads_and_the_harness_read_are_tools_a_command_may_name(self):
-        for tool in ("read_map_format", "read_map", "read_harness"):
+    def test_the_two_map_reads_the_picture_read_and_the_harness_read_are_tools_a_command_may_name(self):
+        for tool in ("read_map_format", "read_map", "read_pictures", "read_harness"):
             self.assertIn(tool, sync.OPOVI_TOOLS, f"{tool} is one of the Opovi tools a command may name")
 
     def test_a_tool_the_tools_line_leaves_out_refuses_the_render(self):

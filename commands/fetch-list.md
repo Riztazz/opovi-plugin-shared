@@ -1,7 +1,7 @@
 ---
 description: List the person's open Opovi issues of every world, numbered, and serve none
 argument-hint: [world name or id]
-tools: list_issues read_harness
+tools: list_issues read_harness read_pictures
 ---
 # Opovi: list the open issues
 

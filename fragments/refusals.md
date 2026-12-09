@@ -35,6 +35,9 @@ goes on with the next one:
 - `ai-handoff.turn-waiting`: an earlier turn of its conversation has not ended. It stays open.
 - `ai-handoff.turn-withheld`, `ai-handoff.step-gone`: the issue cannot run any more, and it failed.
 - `ai-handoff.issue-missing`, `ai-handoff.issue-closed`: no such issue is open for this person.
+- `ai-handoff.picture-read-rate`, to a read of the library's pictures: this token has read them too often. Show the
+  text with the wait it names, and place no picture in this proposal. Send the proposal without pictures, or answer
+  with decision cards alone, and say in the report that the pictures have to wait for that long.
 - `ai-handoff.version-missing`, to a read of the harness: the harness version this claim stamped is no longer kept.
   Show the text, and go on with the next issue.
 - `ai-handoff.not-claimed`, to a read of the harness or an answer sent: the claim's lease ran out before the call

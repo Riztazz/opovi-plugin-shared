@@ -32,6 +32,7 @@ OPOVI_TOOLS = (
     "read_harness",
     "read_map_format",
     "read_map",
+    "read_pictures",
     "submit_proposal",
 )
 
@@ -193,7 +194,7 @@ def read_command(path: Path) -> tuple[dict[str, str], str]:
     tools = fields.get("tools", "").split()
     unknown = [tool for tool in tools if tool not in OPOVI_TOOLS]
     if unknown:
-        raise SyncError(f"{path.name} names tools outside the seven Opovi tools: {', '.join(unknown)}")
+        raise SyncError(f"{path.name} names tools outside the eight Opovi tools: {', '.join(unknown)}")
     return fields, text[match.end():]
 
 

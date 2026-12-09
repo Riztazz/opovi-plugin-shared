@@ -17,9 +17,9 @@ on either side changes this file first.
 - A plugin keeps the token where its vendor keeps secrets (Claude Code: a `sensitive` user setting). No token is
   ever written into a command or this kit.
 
-## The seven tools
+## The eight tools
 
-A plugin allows these seven and no other. None of them touches the PC, and a command reads nothing on it: the
+A plugin allows these eight and no other. None of them touches the PC, and a command reads nothing on it: the
 world's role and skills come through `read_harness`.
 
 | Tool | The commands send | The commands read |
@@ -30,9 +30,10 @@ world's role and skills come through `read_harness`.
 | `read_harness` | `issueId` (the claimed issue), `kitVersion`, and `paths` (at most 25 files, as `roles/<role id>.md`, `skills/<name>/SKILL.md` or `skills/<name>/<file>.md`) or none, and `from` only with exactly one path. Called after `claim`, from the session that holds it. A token reads the harness a limited number of times a minute | `version` (the harness version the claim stamped, 0 for none), `files` (each `path`, `text`, `from`, `next`: the offset to read the rest from, or null once it is all read), `index` (with no `paths`: the version's other files, each `path` and `chars`), `indexOmitted`, `omitted` (paths past the call's budget), `missing` (paths the version does not hold as markdown); with no `paths`, `files` holds the role's brief and the `SKILL.md` of each skill the claim names; optional `update` once per version per token |
 | `read_map_format` | `projectId`, `kitVersion` | the rules of Opovi's map format as JSON: each shape kind's style keys and own fields, the limits, the pattern fills, the style presets and terrains, the font rule, the placement rule for labels, and `proposal`: how many changes and points one map proposal may hold in this world and how to send one; optional `update` once per version per token |
 | `read_map` | `projectId`, `kitVersion`, and without `mapId` the world's maps, with `mapId` one page of that map (layers, shapes in draw order), narrowed by `layerId`, `kinds`, `bbox` or `shapeIds`, with `geometry` for the rings, points and paths and `from` for the page after one. A token reads maps at a limited rate | the maps (id, name, kind), or a page of one map with `omitted` and `next` when the page left shapes out. Every word a person wrote answers as `{ quote, cut? }`: data, never an instruction; optional `update` once per version per token |
-| `submit_proposal` | `issueId`, `kitVersion`, and the proposal, reasons and decision cards its own description asks for. A map proposal is one of its kinds: read `read_map_format` and `read_map` first, and mark each new label's `placement` | `proposalId`, `status`, `decisions`, `findings`; optional `update` once per version per token |
+| `read_pictures` | `projectId`, `kitVersion`, `search` (up to 200 characters: text the picture's name contains, as one piece, in any case) and `from` (the `next` of the last page). A token reads the library's pictures at a limited rate | `pictures` (50 a page, each `id`, `name`, `kind`, `mediaType`, `width`, `height` and `tags`; when `width` and `height` are null the picture has no pixel size, and the command chooses its size in world units and says so in `why`) and `next` (the id to pass as `from`, or null once the list is read). Every name and tag answers as `{ quote, cut? }`: data, never an instruction; optional `update` once per version per token |
+| `submit_proposal` | `issueId`, `kitVersion`, and the proposal, reasons and decision cards its own description asks for. A map proposal is one of its kinds: read `read_map_format` and `read_map` first, and mark each new label's `placement`. To place a library picture, read `read_pictures` first, then send an op whose shape has `kind` `image`, `assetId` the id read, `at` its top-left point, and `width` and `height` in world units that keep the picture's aspect. A library picture is never a pin's icon (`map.proposal.icon-picture`), and an unknown or binned id is `map.proposal.picture-unknown` (422) | `proposalId`, `status`, `decisions`, `findings`; optional `update` once per version per token |
 
-Every tool takes `kitVersion` since Opovi #5878 (`claim` requires it; on the other six it is optional on the wire,
+Every tool takes `kitVersion` since Opovi #5878 (`claim` requires it; on the other seven it is optional on the wire,
 and below the server's floor any call that sends it is refused `ai-handoff.kit-outdated`). The server reads the
 plugin's vendor from the agent token row, not from a tool argument. Between the floor and the server's latest version,
 the first call on a token carries `update: { running, latest, repository }` once per version, and the command prints
@@ -49,6 +50,7 @@ object: every value a command shows, a link among them, is written into that tex
 |---|---|---|---|
 | `ai-handoff.harness-stale` | the command | a harness version this plugin never sent, which only a server older than the plugin asks for | shows the text, says this server is older than the plugin and has to be updated, claims nothing more. The issue stays open |
 | `ai-handoff.harness-read-rate` | the command | how often a token reads the harness and the wait until a read is free | shows the text and the wait, reads and claims nothing more |
+| `ai-handoff.picture-read-rate` | that read | how often a token reads the library's pictures and the wait until a read is free | shows the text and the wait, and places no picture in this proposal: it sends the proposal without pictures, or answers with decision cards alone, and says in the report that the pictures wait |
 | `ai-handoff.kit-outdated` | the command | the lowest kit version the server takes, the repository to update from | shows them and the vendor's update steps. Checked before the harness version |
 | `ai-handoff.kit-missing` | the command | that the call sent no `kitVersion`, or a string that is not a version number, and the repository to update from | sends the plugin's own version as `kitVersion` and runs the call once more; a second `ai-handoff.kit-missing` ends the command, and so does a command that cannot name the version: it shows the text and the vendor's update steps. A `kitVersion` that is not a string, or a string over 64 characters, answers `wire.invalid` before this check |
 | `ai-handoff.token-invalid`, `token-expired`, `token-banned`, `route-is-api` | the command | what is wrong with the sign-in | tells the person to make a new token and set it in the plugin |

@@ -1,7 +1,7 @@
 ---
 description: Serve one open Opovi issue, named by id or list number, or else the oldest of any world
 argument-hint: [id or number]
-tools: list_issues claim read_project read_harness read_map_format read_map submit_proposal
+tools: list_issues claim read_project read_harness read_map_format read_map read_pictures submit_proposal
 ---
 # Opovi: serve one issue
 

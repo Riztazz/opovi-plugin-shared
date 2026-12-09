@@ -1,7 +1,7 @@
 ---
 description: Serve every open Opovi issue of every world, or of one world named, oldest first, one proposal each
 argument-hint: [world name or id]
-tools: list_issues claim read_project read_harness read_map_format read_map submit_proposal
+tools: list_issues claim read_project read_harness read_map_format read_map read_pictures submit_proposal
 ---
 # Opovi: serve every open issue
 
