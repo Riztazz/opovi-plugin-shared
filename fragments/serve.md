@@ -41,6 +41,10 @@ was sent with (or null), the `pages` it cites (each with its id, name, first lin
    When the issue asks for a map, call {{tool:read_map_format}} first, with the issue's `projectId` and `kitVersion`
    set to `"{{kit_version}}"`, then {{tool:read_map}} for the map as it stands, and answer with a map proposal. Mark
    each label's `placement` fixed or chosen: a new label with none is refused.
+   When the selection is an area of a map (a `map-area`, a box in world units), its `## Map` block names the box and
+   a `## Shapes in the area` block lists the shapes that meet it, read as the person who asked. Keep each change
+   inside that box unless the person asks for more, and call {{tool:read_map}} with that box as `bbox` to read the
+   shapes again, with `geometry`, before you change one.
    To place a picture of the world's library on the map, call {{tool:read_pictures}} first, with the issue's `projectId`
    and `kitVersion` set to `"{{kit_version}}"`, and `search` (text the picture's name contains, as one piece, in any
    case, up to 200 characters) to narrow the list. It answers `pictures` (each `id`, `name`, `kind`, `mediaType`, `width`, `height` and
