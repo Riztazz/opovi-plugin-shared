@@ -25,7 +25,7 @@ The person typed this after the command: `{{arguments}}`
    - A refusal that ends the whole command stops the run there. Claim nothing more.
    - A refusal of that one issue: note its code, and go on with the next issue.
 5. At the end, show one table, oldest first: the number, the world (`projectName`), the label, and what came of it
-   (the proposal id and its status, "cards only" with the card ids, or the refusal's code). Name the issues the run did
+   (the proposal id and its status, the count of proposals for a round of a world's build, or the refusal's code). Name the issues the run did
    not reach when it stopped early. Then end the turn.
 
 {{include:claim}}

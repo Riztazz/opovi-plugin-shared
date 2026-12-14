@@ -1,4 +1,4 @@
-"""Tests that the kit says what a claim's prompt holds: the job block, the seed and the person's task.
+"""Tests that the kit says what a claim's prompt holds: the person's task and, for an area of a map, its blocks.
 
 The headings are the Opovi server's (PROMPT_LAYOUT in packages/plugins/ai-handoff/src/policy/prompt-layout.ts).
 Run from the kit's folder: py -3 -m unittest discover -s tests -v
@@ -9,7 +9,7 @@ from pathlib import Path
 
 KIT = Path(__file__).resolve().parent.parent
 
-HEADINGS = ("## Job", "## The world's seed", "## Task")
+HEADINGS = ("## Task", "## Map", "## Shapes in the area")
 
 
 class TheClaimPromptIsDescribedAsTheServerWritesIt(unittest.TestCase):
@@ -23,13 +23,12 @@ class TheClaimPromptIsDescribedAsTheServerWritesIt(unittest.TestCase):
         for heading in HEADINGS:
             self.assertIn(f"`{heading}`", serve, f"serve.md names the prompt's {heading} block")
 
-    def test_the_serving_order_has_a_job_step_before_the_pages(self):
+    def test_the_serving_order_reads_the_persons_task_before_the_pages_it_reads(self):
         serve = (KIT / "fragments" / "serve.md").read_text(encoding="utf-8")
-        self.assertIn("**The job.**", serve, "serve.md's serving order has a step for the job block")
         self.assertLess(
-            serve.index("**The job.**"),
-            serve.index("**The pages.**"),
-            "the job step comes before the agent reads the pages",
+            serve.index("`## Task`"),
+            serve.index("{{tool:read_project}}"),
+            "the agent reads the person's task before it reads the pages",
         )
 
 
