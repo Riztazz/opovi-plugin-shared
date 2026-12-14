@@ -15,16 +15,6 @@ import sync  # noqa: E402
 COMMANDS = ("fetch-all", "fetch-list", "fetch-single")
 MAP_COMMANDS = ("fetch-all", "fetch-single")
 VENDORS = ("antigravity", "claude-code", "codex")
-EIGHT = (
-    "list_issues",
-    "claim",
-    "read_project",
-    "read_harness",
-    "read_map_format",
-    "read_map",
-    "read_pictures",
-    "submit_proposal",
-)
 
 
 def fragment(name: str) -> str:
@@ -94,7 +84,7 @@ class TheMapFragmentPlacesPicturesThroughReadPictures(unittest.TestCase):
 
     def test_the_contract_lists_read_pictures_with_its_input_and_answer(self):
         contract = (KIT / "contract.md").read_text(encoding="utf-8")
-        self.assertIn("## The eight tools", contract, "the contract counts eight tools")
+        self.assertIn("## The nine tools", contract, "the contract counts nine tools")
         row = next(line for line in contract.splitlines() if line.startswith("| `read_pictures`"))
         for word in ("`projectId`", "`search`", "200", "`from`", "`kitVersion`", "`pictures`", "`next`", "50", "`mediaType`", "`width`", "`height`", "`tags`"):
             self.assertIn(word, row, f"the read_pictures row names {word}")

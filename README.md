@@ -136,9 +136,9 @@ plugin repository.
 
 `contract.md` holds it whole. In short:
 
-- **Eight tools, all on the server:** `list_issues`, `claim`, `read_project`, `read_harness`, `read_map_format`,
-  `read_map`, `read_pictures`, `submit_proposal`, at `<server>/api/plugins/ai-handoff/mcp`. A plugin allows these eight
-  and no other.
+- **Nine tools, all on the server:** `list_issues`, `claim`, `read_project`, `read_harness`, `read_map_format`,
+  `read_map`, `read_pictures`, `submit_proposal`, `end_round`, at `<server>/api/plugins/ai-handoff/mcp`. A plugin
+  allows these nine and no other.
   None of them can touch the PC.
 - **Sign-in:** `Authorization: Bearer <agent token>` on every MCP call. The person makes one token per agent in
   Opovi, under Settings, You, Agent connection. OAuth replaces the pasted token later.
