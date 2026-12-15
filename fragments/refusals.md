@@ -3,7 +3,11 @@
 A refused call answers one line of text: a code such as `ai-handoff.harness-stale:`, then what happened and what to
 do. Tell the person both in a sentence or two, and copy every address in it whole, character for character.
 
-These refusals end the whole command. Claim nothing more, and end the turn:
+These refusals end the whole command. Claim nothing more, and end the turn. When one of them answers a call made after a
+claim, and the command still holds that claim, stop the claimed issue first, as the serving steps say, with the
+refusal's text as its reason, then end the turn. The sign-in refusals (`ai-handoff.token-invalid`,
+`ai-handoff.token-expired`, `ai-handoff.token-banned`, `ai-handoff.route-is-api`), `ai-handoff.forbidden`,
+`ai-handoff.kit-outdated` and `ai-handoff.kit-missing` refuse a stop too, so none is sent for them:
 
 - `ai-handoff.harness-stale`: this server is older than the plugin. It asks a claim for the harness version of a local
   copy, and this plugin keeps none, since it reads the harness through `read_harness`. Show the text, and tell the
@@ -39,9 +43,12 @@ goes on with the next one:
   text with the wait it names, and place no picture in this proposal. Send the proposal without pictures, and say in
   the report that the pictures have to wait for that long.
 - `ai-handoff.version-missing`, to a read of the harness: the harness version this claim stamped is no longer kept.
-  Show the text, and go on with the next issue.
+  Show the text. When this command holds the claim of the issue, stop it with the text as its reason, then go on with
+  the next issue.
+- `ai-handoff.claims-exhausted`, to a claim: the issue was claimed 3 times and no agent finished it, so it failed. Show
+  the text, and go on with the next issue.
 - `ai-handoff.not-claimed`, to a read of the harness or an answer sent: the claim's lease ran out before the call
   arrived. Claim the issue again, then send the same call once more. A refused claim leaves the issue as that refusal
-  says.
+  says. A refused stop is the exception: show the text, and claim nothing again.
 
 Any other code: show the text, and treat it as a refusal of that one issue.

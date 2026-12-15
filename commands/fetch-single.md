@@ -1,7 +1,7 @@
 ---
 description: Serve one open Opovi issue, named by id or list number, or else the oldest of any world
 argument-hint: [id or number]
-tools: list_issues claim read_project read_harness read_map_format read_map read_pictures submit_proposal end_round
+tools: list_issues claim read_project read_harness read_map_format read_map read_pictures submit_proposal end_round stop
 ---
 # Opovi: serve one issue
 
@@ -30,6 +30,6 @@ A refusal of the list: follow "When a call is refused".
 
 {{include:serve}}
 
-When the issue is served or refused, end the turn. Serve no other issue.
+When the issue is served, refused or stopped, end the turn. Serve no other issue.
 
 {{include:refusals}}

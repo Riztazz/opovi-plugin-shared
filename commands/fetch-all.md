@@ -1,7 +1,7 @@
 ---
 description: Serve every open Opovi issue of every world, or of one world named, oldest first, one proposal each
 argument-hint: [world name or id]
-tools: list_issues claim read_project read_harness read_map_format read_map read_pictures submit_proposal end_round
+tools: list_issues claim read_project read_harness read_map_format read_map read_pictures submit_proposal end_round stop
 ---
 # Opovi: serve every open issue
 
@@ -25,7 +25,7 @@ The person typed this after the command: `{{arguments}}`
    - A refusal that ends the whole command stops the run there. Claim nothing more.
    - A refusal of that one issue: note its code, and go on with the next issue.
 5. At the end, show one table, oldest first: the number, the world (`projectName`), the label, and what came of it
-   (the proposal id and its status, the count of proposals for a round of a world's build, or the refusal's code). Name the issues the run did
+   (the proposal id and its status, the count of proposals for a round of a world's build, the refusal's code, or "stopped" with its reason). Name the issues the run did
    not reach when it stopped early. Then end the turn.
 
 {{include:claim}}

@@ -19,7 +19,7 @@ sys.path.insert(0, str(KIT))
 
 import sync  # noqa: E402
 
-NINE = {
+TEN = {
     "list_issues",
     "claim",
     "read_project",
@@ -29,6 +29,7 @@ NINE = {
     "read_pictures",
     "submit_proposal",
     "end_round",
+    "stop",
 }
 
 
@@ -92,7 +93,7 @@ class TheRealKitRendersWhole(unittest.TestCase):
             line = next(row for row in text.splitlines() if row.startswith("allowed-tools:"))
             granted = line.removeprefix("allowed-tools:").split()
             tools = {grant.removeprefix("mcp__plugin_opovi_opovi__") for grant in granted}
-            self.assertTrue(tools <= NINE, f"{path} pre-allows only the nine Opovi tools, got {granted}")
+            self.assertTrue(tools <= TEN, f"{path} pre-allows only the ten Opovi tools, got {granted}")
             self.assertTrue(all(g.startswith("mcp__plugin_opovi_opovi__") for g in granted),
                             f"{path} pre-allows only tools of the plugin's own server, got {granted}")
 
@@ -168,10 +169,10 @@ class TheRenderRefuses(unittest.TestCase):
         message = self.refused(GOOD.replace("{{arguments}}", "{{argumants}}"))
         self.assertIn("argumants", message, "the refusal names the unknown placeholder")
 
-    def test_sync_refuses_a_command_that_names_a_tool_outside_the_nine(self):
+    def test_sync_refuses_a_command_that_names_a_tool_outside_the_ten(self):
         message = self.refused(GOOD.replace("tools: claim", "tools: claim run_shell"))
-        self.assertIn("run_shell", message, "the refusal names the tool outside the nine")
-        self.assertIn("outside the nine Opovi tools", message, "a command may name only the nine Opovi tools")
+        self.assertIn("run_shell", message, "the refusal names the tool outside the ten")
+        self.assertIn("outside the ten Opovi tools", message, "a command may name only the ten Opovi tools")
 
     def test_the_two_map_reads_the_picture_read_and_the_harness_read_are_tools_a_command_may_name(self):
         for tool in ("read_map_format", "read_map", "read_pictures", "read_harness"):

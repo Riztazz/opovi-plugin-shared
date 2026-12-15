@@ -84,7 +84,7 @@ class TheMapFragmentPlacesPicturesThroughReadPictures(unittest.TestCase):
 
     def test_the_contract_lists_read_pictures_with_its_input_and_answer(self):
         contract = (KIT / "contract.md").read_text(encoding="utf-8")
-        self.assertIn("## The nine tools", contract, "the contract counts nine tools")
+        self.assertIn("## The ten tools", contract, "the contract counts ten tools")
         row = next(line for line in contract.splitlines() if line.startswith("| `read_pictures`"))
         for word in ("`projectId`", "`search`", "200", "`from`", "`kitVersion`", "`pictures`", "`next`", "50", "`mediaType`", "`width`", "`height`", "`tags`"):
             self.assertIn(word, row, f"the read_pictures row names {word}")

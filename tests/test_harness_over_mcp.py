@@ -79,7 +79,7 @@ class EveryCommandAllowsReadHarness(unittest.TestCase):
             if path.startswith("commands/"):
                 self.assertIn("mcp__plugin_opovi_opovi__read_harness", text.split("---")[1], f"{path} pre-allows read_harness")
 
-    def test_the_nine_tools_are_the_ones_a_command_may_name(self):
+    def test_the_ten_tools_are_the_ones_a_command_may_name(self):
         self.assertEqual(
             sync.OPOVI_TOOLS,
             (
@@ -92,13 +92,14 @@ class EveryCommandAllowsReadHarness(unittest.TestCase):
                 "read_pictures",
                 "submit_proposal",
                 "end_round",
+                "stop",
             ),
-            "sync.py allows the nine Opovi tools",
+            "sync.py allows the ten Opovi tools",
         )
 
-    def test_the_rules_name_nine_tools_and_a_command_reads_nothing_on_the_pc(self):
+    def test_the_rules_name_ten_tools_and_a_command_reads_nothing_on_the_pc(self):
         rules = fragment("rules")
-        self.assertIn("has nine", rules, "the rules count nine tools")
+        self.assertIn("has ten", rules, "the rules count ten tools")
         self.assertIn("`read_harness`", rules, "the rules name read_harness")
         self.assertIn("Read nothing on this PC", rules, "the rules forbid every read on the PC")
         self.assertNotIn("Read only the files this command names", rules, "no file is named for reading")
@@ -185,19 +186,19 @@ class TheFetchCommandsListEveryWorld(unittest.TestCase):
         self.assertEqual(readme.count("no longer register as native skills"), 1, "the README says it once")
         self.assertNotIn("## The world folder", (KIT / "README.md").read_text(encoding="utf-8"), "the world folder section is gone")
 
-    def test_the_version_is_0_9_0_everywhere_it_is_stamped(self):
-        self.assertEqual((KIT / "VERSION").read_text(encoding="utf-8").strip(), "0.9.0")
+    def test_the_version_is_0_10_0_everywhere_it_is_stamped(self):
+        self.assertEqual((KIT / "VERSION").read_text(encoding="utf-8").strip(), "0.10.0")
         for vendor_name in VENDORS:
-            self.assertEqual(rendered(vendor_name)["KIT_VERSION"], "0.9.0\n", f"{vendor_name} is stamped 0.9.0")
+            self.assertEqual(rendered(vendor_name)["KIT_VERSION"], "0.10.0\n", f"{vendor_name} is stamped 0.10.0")
 
     def test_step_gone_is_no_refusal(self):
         for name in ("contract.md", "fragments/refusals.md"):
             text = (KIT / name).read_text(encoding="utf-8")
             self.assertNotIn("step-gone", text, f"{name} names no refusal the server no longer answers")
 
-    def test_the_contract_lists_nine_tools_and_no_world_folder(self):
+    def test_the_contract_lists_ten_tools_and_no_world_folder(self):
         contract = (KIT / "contract.md").read_text(encoding="utf-8")
-        self.assertIn("## The nine tools", contract)
+        self.assertIn("## The ten tools", contract)
         self.assertRegex(contract, r"\| `read_harness` \|", "the tools table has a row for read_harness")
         self.assertNotIn("opovi.json", contract, "the contract names no opovi.json")
         self.assertNotIn("## The world folder", contract)

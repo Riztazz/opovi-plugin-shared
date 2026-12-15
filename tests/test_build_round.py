@@ -51,16 +51,17 @@ class TheServeFragmentWorksABuildRound(unittest.TestCase):
         for word in ("`phase`", "`plan`", "`choices`", "`answers`", "`notes`"):
             self.assertIn(word, serve, f"the build step names {word}")
 
-    def test_the_rules_name_nine_tools_and_end_round_carries_the_kit_version(self):
+    def test_the_rules_name_ten_tools_and_the_kit_version_sentence_lists_end_round_and_stop(self):
         rules = fragment("rules")
-        self.assertIn("has nine", rules, "the rules count nine tools")
-        self.assertIn("`submit_proposal`, `end_round`", rules, "the kitVersion line lists end_round")
+        self.assertIn("has ten", rules, "the rules count ten tools")
+        sentence = rules[rules.index("Identify this plugin on every call.") : rules.index("Update note.")]
+        self.assertIn("`submit_proposal`, `end_round` and `stop`)", sentence, "the kitVersion sentence lists end_round and stop")
 
 
 class TheContractListsEndRound(unittest.TestCase):
     def test_the_contract_lists_end_round_and_the_build_fields_of_claim_and_submit(self):
         contract = (KIT / "contract.md").read_text(encoding="utf-8")
-        self.assertIn("## The nine tools", contract, "the contract counts nine tools")
+        self.assertIn("## The ten tools", contract, "the contract counts ten tools")
         row = next(line for line in contract.splitlines() if line.startswith("| `end_round`"))
         for word in ("`issueId`", "`kitVersion`", "`answers`", "`threadId`", "`text`", "`state`", "`phase`", "`round`"):
             self.assertIn(word, row, f"the end_round row names {word}")

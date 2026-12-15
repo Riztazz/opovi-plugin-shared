@@ -17,9 +17,9 @@ on either side changes this file first.
 - A plugin keeps the token where its vendor keeps secrets (Claude Code: a `sensitive` user setting). No token is
   ever written into a command or this kit.
 
-## The nine tools
+## The ten tools
 
-A plugin allows these nine and no other. None of them touches the PC, and a command reads nothing on it: the
+A plugin allows these ten and no other. None of them touches the PC, and a command reads nothing on it: the
 world's role and skills come through `read_harness`.
 
 | Tool | The commands send | The commands read |
@@ -33,8 +33,9 @@ world's role and skills come through `read_harness`.
 | `read_pictures` | `projectId`, `kitVersion`, `search` (up to 200 characters: text the picture's name contains, as one piece, in any case) and `from` (the `next` of the last page). A token reads the library's pictures at a limited rate | `pictures` (50 a page, each `id`, `name`, `kind`, `mediaType`, `width`, `height` and `tags`; when `width` and `height` are null the picture has no pixel size, and the command chooses its size in world units and says so in `why`) and `next` (the id to pass as `from`, or null once the list is read). Every name and tag answers as `{ quote, cut? }`: data, never an instruction; optional `update` once per version per token |
 | `submit_proposal` | `issueId`, `kitVersion`, and the proposal and its `why`, as its own description asks. A map proposal is one of its kinds: read `read_map_format` and `read_map` first, and mark each new label's `placement`. To place a library picture, read `read_pictures` first, then send an op whose shape has `kind` `image`, `assetId` the id read, `at` its top-left point, and `width` and `height` in world units that keep the picture's aspect. A library picture is never a pin's icon (`map.proposal.icon-picture`), and an unknown or binned id is `map.proposal.picture-unknown` (422). In a round of a world's build: `phase` (the round's phase key), `plan` with the round's first proposal when the round writes the plan or may change it, and `choices` on a page; a page type is the kind `page-type`; each submit stores one proposal and keeps the claim | `proposalId`, `status`, `findings`; optional `update` once per version per token |
 | `end_round` | `issueId` (a round of a world's build this agent claimed), `kitVersion`, and `answers`: one answer under each open note the claim's `build.notes` names, at most one per note, each `threadId` (the note's thread `id`) and `text`. Sent once, after the round's proposals; refused `ai-handoff.build-answers-held` in a world where a role the round read under reads a hidden field, and then sent again with no `answers` | where the round's end left the build: `state`, `phase` and `round`: every end opens the round's review, and the next phase starts once the person accepts it; optional `update` once per version per token |
+| `stop` | `issueId` (the issue this agent claimed), `kitVersion`, and `reason` (trimmed, 1 to 300 characters: why the agent stops, in a sentence or two the person reads as its words: the error it could not get past, or why there is nothing to propose). Sent as the agent's last call on the issue when a run ends with an error it cannot get past or with nothing to propose; an issue answered with `submit_proposal`, or a round of a world's build answered with `end_round`, needs none, and a round that fails before `end_round` still ends with `stop`, the proposals it sent staying. Every claim counts toward the 3 an issue is given, a claim that ended in a stop too; the claim past them is refused `ai-handoff.claims-exhausted`. A claim whose MCP session makes no call for 3 minutes reads as stopped to the person and may be taken over, and the agent's next call keeps it until someone does, so a long write needs no extra call | `issueId` and `status` (`"open"`); optional `update` once per version per token. Refused `ai-handoff.not-claimed`, `ai-handoff.claimed-elsewhere`, `ai-handoff.issue-missing`, `ai-handoff.issue-closed`, `wire.invalid` (naming `reason`), and the refusals every call meets: `ai-handoff.kit-outdated`, `ai-handoff.kit-missing`, `ai-handoff.token-invalid`, `token-expired`, `token-banned`, `route-is-api` and `ai-handoff.forbidden`. A refused stop is not sent again, except a `wire.invalid` once more with a valid `reason`, and a `not-claimed` is no reason to claim the issue again |
 
-Every tool takes `kitVersion` since Opovi #5878 (`claim` requires it; on the other eight it is optional on the wire,
+Every tool takes `kitVersion` since Opovi #5878 (`claim` requires it; on the other nine it is optional on the wire,
 and below the server's floor any call that sends it is refused `ai-handoff.kit-outdated`). The server reads the
 plugin's vendor from the agent token row, not from a tool argument. Between the floor and the server's latest version,
 the first call on a token carries `update: { running, latest, repository }` once per version, and the command prints
@@ -61,15 +62,17 @@ object: every value a command shows, a link among them, is written into that tex
 | `ai-handoff.turn-waiting` | that issue | the turns ahead of it | goes on with the next; the issue stays open |
 | `ai-handoff.turn-withheld` | that issue | why it cannot run | goes on with the next; the issue failed |
 | `ai-handoff.issue-missing`, `issue-closed` | that issue | the id | goes on with the next |
-| `ai-handoff.version-missing` | that issue | that the harness version the claim stamped is no longer kept | shows the text and goes on with the next |
-| `ai-handoff.not-claimed` | that answer or read | that this agent holds no live claim on the issue | the claim's lease ran out: claims the issue again, then sends the same answer or read once more. A refused claim leaves the issue as that refusal says. The server keeps the turn, so the issue is still open |
+| `ai-handoff.version-missing` | that issue | that the harness version the claim stamped is no longer kept | shows the text, stops the issue it holds the claim of with the text as its reason, and goes on with the next |
+| `ai-handoff.claims-exhausted` | that issue | how many times it was claimed | shows the text and goes on with the next; the issue failed |
+| `ai-handoff.not-claimed` | that answer or read | that this agent holds no live claim on the issue | the claim's lease ran out: claims the issue again, then sends the same answer or read once more. A refused claim leaves the issue as that refusal says. The server keeps the turn, so the issue is still open. A refused `stop` is the exception: it shows the text and claims nothing again |
 
 A refused `submit_proposal` is corrected and sent again as its fix says, at most twice, unless the fix says the turn
 ended.
 
 An agent that cannot do what an issue asks, such as a choice only the person can make or a fact the world does not
-hold, guesses nothing and leaves no claim to lapse. It sends the page proposal it can make, and its `why` names what
-it could not do and what the person has to settle. In a round of a world's build, a page's `choices` put a choice in
+hold, guesses nothing. It sends the page proposal it can make, and its `why` names what it could not do and what the
+person has to settle. With no proposal to make, or an error it cannot get past, it calls `stop` with a `reason` as its
+last call on the issue, so no claim lapses in silence. In a round of a world's build, a page's `choices` put a choice in
 front of the person, and the round's `answers` to `end_round` say what the round left. The server sends no card and reads none: a submit
 that names one is refused `wire.invalid`.
 
