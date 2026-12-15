@@ -61,8 +61,8 @@ was sent with (or null), the `pages` it cites (each with its id, name, first lin
    **A round of a world's build** is the one exception. When the claim answers `build`, the issue is one round of the
    world's build: `build` holds the brief, the `plan` (null in the first round), the phase and round to work, the
    limits a plan keeps to, the reviews the person accepted, and `notes`, the person's margin notes on the round this
-   one answers and on the build's undecided pages of phases with no review, each thread naming the phase and round it
-   was written in (or null). Work the phase: send each page, page type or map change its plan entry declares with
+   one answers, each thread naming the phase and round it was written in (or null). Every phase ends in the person's
+   review, so a plan's phases carry no review flag. Work the phase: send each page, page type or map change its plan entry declares with
    {{tool:submit_proposal}}, one call each, every one with `phase` set to the round's phase (in the first round, the
    first phase of the plan you write) and, in a round that writes the plan or may change it, `plan` with the round's
    first proposal. A page may carry `choices`, the questions it leaves for the person to pick in the review. Each

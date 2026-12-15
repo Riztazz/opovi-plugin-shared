@@ -62,8 +62,9 @@ class TheContractListsEndRound(unittest.TestCase):
         contract = (KIT / "contract.md").read_text(encoding="utf-8")
         self.assertIn("## The nine tools", contract, "the contract counts nine tools")
         row = next(line for line in contract.splitlines() if line.startswith("| `end_round`"))
-        for word in ("`issueId`", "`kitVersion`", "`answers`", "`threadId`", "`text`", "`state`", "`phase`", "`round`", "`next`"):
+        for word in ("`issueId`", "`kitVersion`", "`answers`", "`threadId`", "`text`", "`state`", "`phase`", "`round`"):
             self.assertIn(word, row, f"the end_round row names {word}")
+        self.assertNotIn("`next`", row, "every end opens a review, so the end_round answer names no next phase")
         submit = next(line for line in contract.splitlines() if line.startswith("| `submit_proposal`"))
         for word in ("`phase`", "`plan`", "`choices`"):
             self.assertIn(word, submit, f"the submit_proposal row names {word}")

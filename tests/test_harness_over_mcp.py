@@ -185,10 +185,10 @@ class TheFetchCommandsListEveryWorld(unittest.TestCase):
         self.assertEqual(readme.count("no longer register as native skills"), 1, "the README says it once")
         self.assertNotIn("## The world folder", (KIT / "README.md").read_text(encoding="utf-8"), "the world folder section is gone")
 
-    def test_the_version_is_0_8_1_everywhere_it_is_stamped(self):
-        self.assertEqual((KIT / "VERSION").read_text(encoding="utf-8").strip(), "0.8.1")
+    def test_the_version_is_0_9_0_everywhere_it_is_stamped(self):
+        self.assertEqual((KIT / "VERSION").read_text(encoding="utf-8").strip(), "0.9.0")
         for vendor_name in VENDORS:
-            self.assertEqual(rendered(vendor_name)["KIT_VERSION"], "0.8.1\n", f"{vendor_name} is stamped 0.8.1")
+            self.assertEqual(rendered(vendor_name)["KIT_VERSION"], "0.9.0\n", f"{vendor_name} is stamped 0.9.0")
 
     def test_step_gone_is_no_refusal(self):
         for name in ("contract.md", "fragments/refusals.md"):
