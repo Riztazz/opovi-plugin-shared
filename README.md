@@ -167,8 +167,10 @@ release.
 3. Commit in each of the four repositories, one commit per change, a short subject and no body.
 4. Tag `v<version>` in all four and push the commits and the tag: `git push origin main --tags`.
 5. In Opovi, in the same wave: `DEFAULT_KIT_CONFIG.latest` in `packages/plugins/ai-handoff/src/policy/inbox-policy.ts`
-   moves to the new version, and so does `latest` in the hosted server's `<STUDIO_DATA>/plugins/ai-handoff/opovi-kit.json`,
-   which the server reads again within 5 s, with no restart. A release an older plugin cannot work with also moves
+   moves to the new version, and so does `KIT_VERSION` in `tools/capture/catalog.ts`. A host announces the release once
+   it runs an image built with it. `<STUDIO_DATA>/plugins/ai-handoff/opovi-kit.json` is an override nothing writes: a
+   host that holds one moves its `latest` by hand, and the server reads it again within 5 s, with no restart. A release
+   an older plugin cannot work with also moves
    `KIT_VERSION_FLOOR`, which refuses the older plugins with `ai-handoff.kit-outdated`.
 
 ## Rules

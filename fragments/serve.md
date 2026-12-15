@@ -61,8 +61,11 @@ was sent with (or null), the `pages` it cites (each with its id, name, first lin
    and the proposal and its `why` as that tool's description asks. One issue gets one proposal.
    **A round of a world's build** is the one exception. When the claim answers `build`, the issue is one round of the
    world's build: `build` holds the brief, the `plan` (null in the first round), the phase and round to work, the
-   limits a plan keeps to, the reviews the person accepted, and `notes`, the person's margin notes on the round this
-   one answers, each thread naming the phase and round it was written in (or null). Every phase ends in the person's
+   limits a plan keeps to, the reviews the person accepted, and `notes`, the person's margin notes this round
+   answers, each thread naming the phase and round it was written in (or null). A later round of a phase gets every
+   note of the review the person sent back. A phase's first round gets the notes on the whole round (`spot`
+   `{ "kind": "round" }`, aimed at no page) the person left open when accepting the phase before: they say what the
+   next phases should keep or add, and the round answers them too. Every phase ends in the person's
    review, so a plan's phases carry no review flag. Work the phase: send each page, page type or map change its plan entry declares with
    {{tool:submit_proposal}}, one call each, every one with `phase` set to the round's phase (in the first round, the
    first phase of the plan you write) and, in a round that writes the plan or may change it, `plan` with the round's
