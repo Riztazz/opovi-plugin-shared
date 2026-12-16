@@ -70,7 +70,8 @@ was sent with (or null), the `pages` it cites (each with its id, name, first lin
    {{tool:submit_proposal}}, one call each, every one with `phase` set to the round's phase (in the first round, the
    first phase of the plan you write) and, in a round that writes the plan or may change it, `plan` with the round's
    first proposal. A page may carry `choices`, the questions it leaves for the person to pick in the review. Each
-   submit keeps the claim. When the round's proposals
+   submit keeps the claim. To correct a proposal this round already sent, send the corrected one with `replaces` set
+   to the first one's `proposalId`: the first is withdrawn, and the person reviews one. When the round's proposals
    are sent, call {{tool:end_round}} once with the `issueId`, `kitVersion` set to `"{{kit_version}}"` and `answers`:
    one `{ threadId, text }` under each open note in `notes`, once per note, saying what you changed for it or why you
    left it. When it answers `ai-handoff.build-answers-held`, call it again with no `answers`. A refused submit in a
