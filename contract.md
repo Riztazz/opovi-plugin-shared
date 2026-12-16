@@ -71,7 +71,10 @@ ended.
 
 An agent that cannot do what an issue asks, such as a choice only the person can make or a fact the world does not
 hold, guesses nothing. It sends the page proposal it can make, and its `why` names what it could not do and what the
-person has to settle. With no proposal to make, or an error it cannot get past, it calls `stop` with a `reason` as its
+person has to settle. A page holds what the world says, never a section of open questions, unknowns or pending
+decisions: a submit with such a heading that the page's type does not declare is refused
+`ai-handoff.page-open-questions`, and the question goes in the `why`, or in a page's `choices` in a build round.
+With no proposal to make, or an error it cannot get past, it calls `stop` with a `reason` as its
 last call on the issue, so no claim lapses in silence. In a round of a world's build, a page's `choices` put a choice in
 front of the person, and the round's `answers` to `end_round` say what the round left. The server sends no card and reads none: a submit
 that names one is refused `wire.invalid`.
