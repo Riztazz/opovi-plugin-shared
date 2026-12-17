@@ -43,9 +43,10 @@ class TheServeFragmentWorksABuildRound(unittest.TestCase):
         serve = fragment("serve")
         self.assertIn("`build`", serve, "serve reads the claim's build")
         self.assertIn("{{tool:end_round}}", serve, "serve ends a round with end_round")
+        round_step = serve[serve.index("**A round of a world's build**") :]
         self.assertLess(
-            serve.index("{{tool:submit_proposal}}", serve.index("`build`")),
-            serve.index("{{tool:end_round}}"),
+            round_step.index("{{tool:submit_proposal}}"),
+            round_step.index("{{tool:end_round}}"),
             "the round's proposals come before its end",
         )
         for word in ("`phase`", "`plan`", "`choices`", "`answers`", "`notes`"):

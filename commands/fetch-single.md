@@ -5,7 +5,7 @@ tools: list_issues claim read_project read_harness read_map_format read_map read
 ---
 # Opovi: serve one issue
 
-Serve one open issue with one proposal, then end the turn.
+Serve one open issue: send each proposal it needs, end its turn with {{tool:end_round}}, then end your turn.
 
 The person typed this after the command: `{{arguments}}`
 

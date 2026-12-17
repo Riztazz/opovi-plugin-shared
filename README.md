@@ -26,7 +26,7 @@ that person's open issues and ends its turn. Nothing waits and nothing wakes, so
 |---|---|
 | `fetch-list [world]` | Shows the person's open issues of every world, or of the one world named, numbered oldest first, with world, id, label, when sent and size. Serves none. |
 | `fetch-single <id or number>` | Serves the one issue named by id or by its number in the last list. With none, the oldest open one of any world. |
-| `fetch-all [world]` | Serves every open issue of every world, or of the one world named, oldest first, one proposal each, then ends the turn. |
+| `fetch-all [world]` | Serves every open issue of every world, or of the one world named, oldest first, each with the proposals it needs, then ends the turn. |
 
 No command reads a file on the person's PC. After each claim a command reads the world's role and skills from the
 server with `read_harness`, once for each world and harness version, and keeps them in the conversation, never on disk.
@@ -177,5 +177,6 @@ release.
 
 - The kit and the plugins hold no secret and no part of the Opovi server.
 - No hook and no script in any plugin. A command is instructions to the agent and nothing else.
-- A command reads and changes nothing on the PC: it reads the harness over MCP and sends one proposal per issue.
+- A command reads and changes nothing on the PC: it reads the harness over MCP and sends the proposals each issue
+  needs, then ends the issue's turn with `end_round`.
 - A change to a command's procedure lands here first, then `sync.py` copies it into every plugin.

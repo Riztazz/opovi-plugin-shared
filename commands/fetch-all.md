@@ -1,11 +1,12 @@
 ---
-description: Serve every open Opovi issue of every world, or of one world named, oldest first, one proposal each
+description: Serve every open Opovi issue of every world, or of one world named, oldest first, each with the proposals it needs
 argument-hint: [world name or id]
 tools: list_issues claim read_project read_harness read_map_format read_map read_pictures submit_proposal end_round stop
 ---
 # Opovi: serve every open issue
 
-Serve every open issue, oldest first, with one proposal each, then end the turn.
+Serve every open issue, oldest first: send each proposal an issue needs, end that issue's turn with
+{{tool:end_round}}, then go on to the next. When every issue is served, end your turn.
 
 The person typed this after the command: `{{arguments}}`
 
@@ -25,7 +26,7 @@ The person typed this after the command: `{{arguments}}`
    - A refusal that ends the whole command stops the run there. Claim nothing more.
    - A refusal of that one issue: note its code, and go on with the next issue.
 5. At the end, show one table, oldest first: the number, the world (`projectName`), the label, and what came of it
-   (the proposal id and its status, the count of proposals for a round of a world's build, the refusal's code, or "stopped" with its reason). Name the issues the run did
+   (the count of proposals sent with each id and status, the refusal's code, or "stopped" with its reason). Name the issues the run did
    not reach when it stopped early. Then end the turn.
 
 {{include:claim}}

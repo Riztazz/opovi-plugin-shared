@@ -39,6 +39,8 @@ goes on with the next one:
 - `ai-handoff.turn-waiting`: an earlier turn of its conversation has not ended. It stays open.
 - `ai-handoff.turn-withheld`: the issue cannot run any more, and it failed.
 - `ai-handoff.issue-missing`, `ai-handoff.issue-closed`: no such issue is open for this person.
+- `ai-handoff.turn-answered`: the turn's last claim ran out after it sent proposals, and the turn was answered with
+  them. Send nothing more for it.
 - `ai-handoff.picture-read-rate`, to a read of the library's pictures: this token has read them too often. Show the
   text with the wait it names, and place no picture in this proposal. Send the proposal without pictures, and say in
   the report that the pictures have to wait for that long.

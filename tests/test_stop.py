@@ -72,7 +72,7 @@ class TheServeFragmentEndsARunWithStop(unittest.TestCase):
     def test_an_answered_issue_needs_no_stop_and_a_round_that_fails_before_end_round_still_stops(self):
         step = step_seven()
         self.assertIn("needs no {{tool:stop}}", step, "an answered issue is never stopped")
-        self.assertIn("A round that fails before {{tool:end_round}} still ends with {{tool:stop}}", step, "a half-done round is stopped")
+        self.assertIn("A turn or a round that fails before {{tool:end_round}} still ends with {{tool:stop}}", step, "a half-done turn is stopped")
 
     def test_a_claim_is_never_left_to_lapse_in_silence_and_a_long_write_needs_no_keep_alive_call(self):
         step = step_seven()
@@ -87,7 +87,7 @@ class TheServeFragmentEndsARunWithStop(unittest.TestCase):
 
     def test_a_no_proposal_ask_you_cannot_do_is_stopped_and_no_longer_left_to_lapse(self):
         serve = fragment("serve")
-        step_four = serve[serve.index("4. **An ask you cannot do.**") : serve.index("5. **One answer.**")]
+        step_four = serve[serve.index("4. **An ask you cannot do.**") : serve.index("5. **The turn's proposals.**")]
         self.assertIn("stop the issue, as step 7 says", step_four, "step 4 sends a no-proposal ask to step 7")
         self.assertNotIn("lapse", step_four, "a claim is stopped, never left to lapse")
 
