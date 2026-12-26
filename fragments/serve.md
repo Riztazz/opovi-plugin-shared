@@ -79,8 +79,13 @@ was sent with (or null), the `pages` it cites (each with its id, name, first lin
    answers, each thread naming the phase and round it was written in (or null). A later round of a phase gets every
    note of the review the person sent back. A phase's first round gets the notes on the whole round (`spot`
    `{ "kind": "round" }`, aimed at no page) the person left open when accepting the phase before: they say what the
-   next phases should keep or add, and the round answers them too. Every phase ends in the person's
-   review, so a plan's phases carry no review flag. Work the phase: send each page, page type or map change its plan entry declares with
+   next phases should keep or add, and the round answers them too. `build` also holds `picks`, what the person picked
+   for each choice a page asked, in every review they accepted and in the review they sent back to this round: the
+   `page`, the `question`, and the `answer`, one of the options or the person's own words quoted. A pick is settled. An
+   accepted page keeps the words it was sent with, so write each pick into the pages this round sends, and send that
+   page changed where the phase may write it. A pick whose `status` is `rejected` sat on a page the person turned down:
+   do not bring that page back for it. When own words ask you something, answer in the `why` of the proposal they
+   touch. Every phase ends in the person's review, so a plan's phases carry no review flag. Work the phase: send each page, page type or map change its plan entry declares with
    {{tool:submit_proposal}}, one call each, every one with `phase` set to the round's phase (in the first round, the
    first phase of the plan you write) and, in a round that writes the plan or may change it, `plan` with the round's
    first proposal. A page may carry `choices`, the questions it leaves for the person to pick in the review. Each

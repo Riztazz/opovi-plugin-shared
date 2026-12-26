@@ -52,6 +52,11 @@ class TheServeFragmentWorksABuildRound(unittest.TestCase):
         for word in ("`phase`", "`plan`", "`choices`", "`answers`", "`notes`"):
             self.assertIn(word, serve, f"the build step names {word}")
 
+    def test_a_round_writes_each_pick_of_the_person_into_its_pages(self):
+        round_step = fragment("serve").split("**A round of a world's build**")[1].split("6. **A refused answer.**")[0]
+        self.assertIn("`picks`", round_step, "the build step reads the person's picks")
+        self.assertIn("write each pick into the pages this round sends", round_step, "the picks reach the pages")
+
     def test_the_rules_name_ten_tools_and_the_kit_version_sentence_lists_end_round_and_stop(self):
         rules = fragment("rules")
         self.assertIn("has ten", rules, "the rules count ten tools")
@@ -71,7 +76,8 @@ class TheContractListsEndRound(unittest.TestCase):
         for word in ("`phase`", "`plan`", "`choices`"):
             self.assertIn(word, submit, f"the submit_proposal row names {word}")
         claim = next(line for line in contract.splitlines() if line.startswith("| `claim`"))
-        self.assertIn("`build`", claim, "the claim row names build")
+        for word in ("`build`", "`notes`", "`picks`"):
+            self.assertIn(word, claim, f"the claim row names {word}")
 
 
 if __name__ == "__main__":
